@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catherine — Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --lime:#D6E85A;
+    --purple:#5b4fe8;
+    --blue:#5b7fde;
+    --ink:#1a1a2e;
+    --body:#444;
+    --muted:#999;
+    --placeholder:#f0f0e8;
+    --placeholder-text:#b4b2a9;
+    --card-border:#ddd;
+    --hairline:#eee;
+    --navy:#12224f;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; color:var(--ink); background:#fff; overflow-x:hidden;}
+  h1,h2{font-family:Georgia,"Times New Roman",serif; font-weight:400; margin:0;}
+  .stripe{height:8px; background:var(--lime); width:100%;}
+  .wrap{max-width:1100px; margin:0 auto; padding:0 2.5rem;}
+
+  /* language toggle */
+  body.lang-en .zh{display:none;}
+  body.lang-zh .en{display:none;}
+
+  /* Chinese typography: Noto Sans TC (思源黑體), never italic — CJK has no true italic glyphs */
+  .zh, body.lang-zh{
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",-apple-system,sans-serif;
+  }
+  .zh, .zh *{
+    font-style:normal !important;
+  }
+  .zh h1, .zh h2{
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+    font-weight:700;
+  }
+
+  /* scroll reveal */
+  .reveal{opacity:0; transform:translateY(24px); transition:opacity .7s ease, transform .7s ease;}
+  .reveal.visible{opacity:1; transform:translateY(0);}
+  .reveal-stagger > *{opacity:0; transform:translateY(20px); transition:opacity .6s ease, transform .6s ease;}
+  .reveal-stagger.visible > *{opacity:1; transform:translateY(0);}
+  .reveal-stagger.visible > *:nth-child(1){transition-delay:.05s;}
+  .reveal-stagger.visible > *:nth-child(2){transition-delay:.15s;}
+  .reveal-stagger.visible > *:nth-child(3){transition-delay:.25s;}
+  .reveal-stagger.visible > *:nth-child(4){transition-delay:.35s;}
+
+  /* ---------- NAV ---------- */
+  .nav{position:sticky; top:0; z-index:50; background:rgba(255,255,255,.9); backdrop-filter:blur(8px); border-bottom:1px solid var(--hairline);}
+  .nav-inner{display:flex; align-items:center; gap:24px; padding:14px 2.5rem; max-width:1100px; margin:0 auto; overflow-x:auto;}
+  .nav a{font-size:13px; color:var(--muted); text-decoration:none; white-space:nowrap; padding-bottom:6px; border-bottom:3px solid transparent; transition:color .2s, border-color .2s;}
+  .nav a.active, .nav a:hover{color:var(--ink); font-weight:600; border-bottom-color:var(--lime);}
+  .lang-btn{margin-left:auto; border:1px solid var(--ink); background:none; border-radius:20px; padding:5px 14px; font-size:12px; cursor:pointer; color:var(--ink); flex-shrink:0; transition:background .2s;}
+  .lang-btn:hover{background:var(--lime);}
+
+  /* ---------- HERO / START ---------- */
+  .hero-start{min-height:75vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:4rem 1rem; position:relative;}
+  .hero-start h1{font-size:46px; font-style:italic; margin-bottom:10px;}
+  .hero-start h1 b{font-style:normal; font-weight:700;}
+  .hero-start p{font-size:20px; font-style:italic; color:var(--body); margin:0 0 36px;}
+  .start-btn{background:var(--lime); color:var(--blue); border:none; border-radius:30px; padding:14px 36px; font-size:15px; text-decoration:none; display:inline-block; transition:transform .2s, box-shadow .2s;}
+  .start-btn:hover{transform:translateY(-2px); box-shadow:0 8px 20px rgba(214,232,90,.5);}
+  .sparkle{position:absolute; font-size:26px; color:var(--ink); animation:spin 6s linear infinite, pulse 2.4s ease-in-out infinite;}
+  .sp1{top:22%; right:30%;}
+  .sp2{bottom:28%; left:26%; font-size:16px; animation-duration:8s, 3s;}
+  @keyframes spin{from{transform:rotate(0deg);} to{transform:rotate(360deg);}}
+  @keyframes pulse{0%,100%{opacity:.5;} 50%{opacity:1;}}
+  @keyframes float{0%,100%{transform:translateY(0);} 50%{transform:translateY(-10px);}}
+
+  /* ---------- ABOUT ---------- */
+  .about{padding:3rem 0 4rem;}
+  .about-grid{display:grid; grid-template-columns:1fr 1fr; gap:2rem; align-items:start;}
+  .about h1{font-size:34px; margin-bottom:2px;}
+  .about .role{font-size:13px; color:var(--body); margin-bottom:24px;}
+  .about .loc{font-size:13px; color:var(--blue); margin-bottom:10px;}
+  .about p{font-size:14px; color:var(--body); line-height:1.7; max-width:400px;}
+  .photo-block{position:relative; display:flex; justify-content:center; align-items:flex-start;}
+  .photo-frame{width:280px; height:340px; border-radius:140px 140px 20px 20px; background:var(--placeholder); border:3px solid var(--lime); display:flex; align-items:center; justify-content:center; color:var(--placeholder-text); font-size:12px; text-align:center; animation:float 5s ease-in-out infinite;}
+  .tags{position:absolute; inset:0; pointer-events:none;}
+  .tag{position:absolute; font-size:12px; color:var(--blue); display:flex; align-items:center; gap:5px; opacity:0; transform:scale(.7); transition:opacity .5s ease, transform .5s ease;}
+  .tag.visible{opacity:1; transform:scale(1);}
+  .tag::before{content:""; width:14px; height:14px; border:2px solid var(--lime); border-radius:4px; display:inline-block;}
+  .t1{top:0%; left:34%;} .t2{top:8%; left:66%;} .t3{top:20%; left:8%;}
+  .t4{top:32%; left:70%;} .t5{top:44%; left:2%;} .t6{top:56%; left:74%;}
+
+  /* ---------- WHAT I DO ---------- */
+  .whatido{padding:4rem 0; border-top:8px solid var(--purple);}
+  .whatido h1{font-size:30px; margin-bottom:6px;}
+  .whatido>.wrap>p{font-size:13px; color:var(--body); margin:0 0 28px;}
+  .cat-grid{display:grid; grid-template-columns:1fr 1fr; gap:20px;}
+  .cat-card{border:1px solid var(--hairline); border-radius:14px; padding:22px 24px; text-decoration:none; color:inherit; transition:box-shadow .2s, transform .2s;}
+  .cat-card:hover{box-shadow:0 8px 24px rgba(0,0,0,.08); transform:translateY(-3px);}
+  .cat-icon{width:16px; height:16px; border:2px solid var(--lime); border-radius:5px; display:block; margin-bottom:10px;}
+  .cat-card h3{font-size:16px; font-weight:600; font-style:italic; margin:0 0 6px; color:var(--ink);}
+  .cat-card p{font-size:13px; color:var(--blue); margin:0; line-height:1.5;}
+
+  /* ---------- CATEGORY PAGE ---------- */
+  .category{padding:4rem 0; border-top:8px solid var(--purple);}
+  .category h1{font-size:28px; margin-bottom:4px;}
+  .category>.wrap>.subtitle{font-size:13px; color:var(--body); margin:0 0 28px;}
+
+  .overview-grid{display:grid; gap:20px; margin-bottom:3rem;}
+  .overview-grid.two{grid-template-columns:1fr 1fr;}
+  .overview-grid.three{grid-template-columns:1fr 1fr 1fr;}
+  .overview-card{border:1px solid var(--card-border); border-radius:16px; padding:20px; min-height:190px; display:flex; flex-direction:column; justify-content:flex-end;}
+  .overview-card .img-ph{height:110px; border-radius:10px; background:var(--placeholder); margin-bottom:14px; display:flex; align-items:center; justify-content:center; color:var(--placeholder-text); font-size:11px; text-align:center; padding:8px;}
+  .overview-card b{font-style:italic; font-size:14px;}
+  .overview-card .sub{font-size:12px; color:var(--body); margin-top:2px;}
+
+  .case{margin-bottom:2.5rem;}
+  .case h2{font-size:24px; font-family:Georgia,serif; margin-bottom:4px;}
+  .case .meta{font-size:12.5px; color:var(--muted); margin:0 0 14px;}
+  .task-box{border:1px solid var(--ink); border-radius:30px; padding:9px 18px; display:inline-block; font-size:12.5px; margin-bottom:18px;}
+
+  .subsection{margin-bottom:22px;}
+  .subhead{font-size:13.5px; font-weight:600; font-style:italic; margin:0 0 10px;}
+
+  .img-row .ph{background:var(--placeholder); border-radius:6px; display:flex; align-items:center; justify-content:center; color:var(--placeholder-text); font-size:11px; text-align:center; padding:6px;}
+  .cap{font-size:10.5px; color:var(--muted); margin:4px 0 0; text-align:center;}
+  .link-cap{font-size:11px; color:var(--blue); margin:4px 0 0; text-decoration:underline;}
+
+  .stat-row{display:flex; flex-wrap:wrap; gap:12px; margin-bottom:18px;}
+  .stat-pill{border:1px solid var(--ink); border-radius:10px; padding:10px 16px; min-width:130px; background:#fff; transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease;}
+  .stat-pill:hover{transform:translateY(-3px); box-shadow:0 10px 22px rgba(91,127,222,.18); border-color:var(--blue);}
+  .stat-pill .num{font-size:22px; font-weight:600; color:var(--blue); display:block;}
+  .stat-pill .label{font-size:11.5px; color:var(--body);}
+
+  .ph{background:linear-gradient(135deg, var(--placeholder), #e9e9df); border:1px dashed #d6d4c8; transition:border-color .2s ease;}
+  .overview-card{transition:box-shadow .25s ease, transform .25s ease, border-color .25s ease;}
+  .overview-card:hover{box-shadow:0 12px 30px rgba(0,0,0,.08); transform:translateY(-4px); border-color:var(--lime);}
+  .case h2{position:relative; padding-bottom:6px;}
+  .case h2::after{content:""; position:absolute; left:0; bottom:0; width:36px; height:3px; background:var(--lime); border-radius:2px;}
+
+  /* custom cursor */
+  html{cursor:none;}
+  a, button, .cat-card, .stat-pill{cursor:none;}
+  #cursor-dot, #cursor-ring{position:fixed; top:0; left:0; pointer-events:none; z-index:9999; border-radius:50%; transform:translate(-50%,-50%);}
+  #cursor-dot{width:6px; height:6px; background:var(--ink); transition:opacity .2s;}
+  #cursor-ring{width:34px; height:34px; border:1.5px solid var(--blue); transition:width .2s ease, height .2s ease, border-color .2s ease, background .2s ease, opacity .2s;}
+  #cursor-ring.hover{width:54px; height:54px; background:rgba(214,232,90,.25); border-color:var(--lime);}
+  @media (hover:none), (pointer:coarse){
+    html, a, button, .cat-card, .stat-pill{cursor:auto;}
+    #cursor-dot, #cursor-ring{display:none;}
+  }
+
+  ul.bullets{margin:0 0 12px; padding-left:18px; font-size:12.5px; color:var(--body); line-height:1.9; max-width:640px;}
+  .result{font-size:12.5px; max-width:640px; color:var(--ink); margin:0;}
+  .result b{font-weight:700;}
+  .result .hi{color:var(--blue); font-style:italic; font-weight:600;}
+
+  .divider-thin{height:1px; background:var(--hairline); margin:0 0 2.5rem;}
+  .two-col{display:grid; grid-template-columns:1fr 1fr; gap:32px;}
+
+  /* ---------- CONNECT ---------- */
+  .connect{background:var(--navy); color:#fff; padding:5rem 2.5rem; position:relative; overflow:hidden;}
+  .connect::before{content:""; position:absolute; inset:0; background:
+    repeating-linear-gradient(100deg, transparent 0 40px, rgba(255,255,255,.04) 40px 41px);
+    animation:wave 20s linear infinite;}
+  @keyframes wave{from{transform:translateX(0);} to{transform:translateX(-200px);}}
+  .connect-inner{position:relative; max-width:800px;}
+  .connect h1{color:#fff; font-size:34px; margin-bottom:20px;}
+  .connect p{font-size:14px; line-height:1.8; color:#dbe1f5; max-width:620px; margin:0 0 32px;}
+  .connect-links{display:flex; flex-direction:column; gap:16px; margin-bottom:40px;}
+  .connect-link{display:flex; align-items:center; gap:12px; color:#fff; text-decoration:none; font-size:14px;}
+  .connect-link .icon{width:32px; height:32px; border-radius:50%; background:rgba(255,255,255,.15); display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0;}
+  .connect-link:hover .icon{background:var(--lime); color:var(--navy);}
+  .connect-sig{text-align:right;}
+  .connect-sig b{font-size:16px; display:block;}
+  .connect-sig span{font-size:12.5px; color:#b9c2e3;}
+
+  footer{padding:2rem 2.5rem; text-align:center; font-size:12px; color:var(--muted); border-top:1px solid var(--hairline);}
+
+  @media (max-width:760px){
+    .about-grid{grid-template-columns:1fr;}
+    .cat-grid{grid-template-columns:1fr;}
+    .overview-grid.two, .overview-grid.three{grid-template-columns:1fr;}
+    .two-col{grid-template-columns:1fr;}
+    .tags{display:none;}
+    .connect-sig{text-align:left;}
+  }
+</style>
+</head>
+<body class="lang-en">
+
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+
+<div class="stripe"></div>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="#about" class="en">Catherine</a><a href="#about" class="zh">關於我</a>
+    <a href="#content-strategy" class="en">Content strategy</a><a href="#content-strategy" class="zh">內容策略</a>
+    <a href="#video-visual" class="en">Video & visual</a><a href="#video-visual" class="zh">影音視覺</a>
+    <a href="#market-research" class="en">Market research</a><a href="#market-research" class="zh">市場研究</a>
+    <a href="#leadership" class="en">Leadership</a><a href="#leadership" class="zh">領導經驗</a>
+    <a href="#connect" class="en">Connect</a><a href="#connect" class="zh">聯絡我</a>
+    <button class="lang-btn" onclick="toggleLang()">中 / EN</button>
+  </div>
+</nav>
+
+<!-- START -->
+<section class="hero-start">
+  <span class="sparkle sp1">✧</span><span class="sparkle sp2">✦</span>
+  <h1 class="en"><b><i>Hello</i>,</b> I'm Catherine</h1>
+  <h1 class="zh"><b><i>你好</i>，</b> 我是張芝翎</h1>
+  <p class="en">Welcome to my portfolio</p>
+  <p class="zh">歡迎來到我的作品集</p>
+  <a class="start-btn en" href="#about">Start &gt;&gt;</a>
+  <a class="start-btn zh" href="#about">開始瀏覽 &gt;&gt;</a>
+</section>
+
+<div class="stripe"></div>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="wrap">
+    <div class="about-grid reveal">
+      <div>
+        <h1>Catherine <span class="zh" style="font-size:20px;">張芝翎</span></h1>
+        <p class="role en">Digital Marketing | MSc @ King's College London</p>
+        <p class="role zh">倫敦國王學院數位行銷碩士．國立臺灣藝術大學廣播電視學系學士．內容創作者</p>
+        <p class="loc">Taipei | London</p>
+        <p class="en">I am a Digital Marketing student at King's College London.</p>
+        <p class="zh">具備廣播電視與內容製作背景，目前就讀倫敦國王學院數位行銷碩士。</p>
+        <p class="en">Driven by curiosity and keen observation, I combine <b>visual design, video editing, and data-driven strategy</b> to create engaging brand experiences.</p>
+        <p class="zh">過去累積社群、影音與活動企劃經驗，也透過實習與自主創作接觸不同面向的行銷工作。我喜歡從受眾與內容表現出發思考，再將想法落實，未來希望將內容與數位行銷經驗，應用於電商、美妝與消費品品牌。</p>
+      </div>
+      <div class="photo-block">
+        <div class="tags">
+          <span class="tag t1 en">Data Analytics</span><span class="tag t1 zh">數據分析</span>
+          <span class="tag t2 en">Copywriting</span><span class="tag t2 zh">文案撰寫</span>
+          <span class="tag t3 en">Content Creation</span><span class="tag t3 zh">內容創作</span>
+          <span class="tag t4 en">Graphic Design</span><span class="tag t4 zh">平面設計</span>
+          <span class="tag t5 en">Social Media Strategy</span><span class="tag t5 zh">社群策略</span>
+          <span class="tag t6 en">Video Editing</span><span class="tag t6 zh">影片剪輯</span>
+        </div>
+        <div class="photo-frame en">Portrait photo</div>
+        <div class="photo-frame zh">大頭照</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHAT I DO -->
+<section class="whatido">
+  <div class="wrap">
+    <h1 class="en reveal">What I do</h1>
+    <h1 class="zh reveal">核心技能</h1>
+    <p class="en reveal">From content planning to execution — experience across social, video, research and events</p>
+    <p class="zh reveal">從內容企劃到執行落地，累積社群、影音、活動與受眾研究經驗</p>
+    <div class="cat-grid reveal-stagger">
+      <a class="cat-card" href="#content-strategy">
+        <span class="cat-icon"></span>
+        <h3 class="en">Content strategy & social media</h3><h3 class="zh">內容策略與社群經營</h3>
+        <p class="en">IG / FB / YouTube / Threads planning & performance tracking</p>
+        <p class="zh">IG／FB／YouTube／Threads 內容規劃與成效追蹤</p>
+      </a>
+      <a class="cat-card" href="#video-visual">
+        <span class="cat-icon"></span>
+        <h3 class="en">Video & visual production</h3><h3 class="zh">影音與視覺製作</h3>
+        <p class="en">Scripting, filming, editing & visual identity design</p>
+        <p class="zh">腳本撰寫、拍攝、剪輯與視覺識別設計</p>
+      </a>
+      <a class="cat-card" href="#market-research">
+        <span class="cat-icon"></span>
+        <h3 class="en">Market & content research</h3><h3 class="zh">市場與內容研究</h3>
+        <p class="en">Audience analysis, surveys, interviews & insight research</p>
+        <p class="zh">受眾分析、問卷、訪談與消費者洞察研究</p>
+      </a>
+      <a class="cat-card" href="#leadership">
+        <span class="cat-icon"></span>
+        <h3 class="en">Event coordination & leadership</h3><h3 class="zh">活動統籌與領導經驗</h3>
+        <p class="en">Press conferences, exhibitions & cross-team coordination</p>
+        <p class="zh">記者會、展覽現場執行與跨部門協調</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONTENT STRATEGY ================= -->
+<section class="category" id="content-strategy">
+  <div class="wrap">
+    <h1 class="en reveal">Content strategy & social media</h1>
+    <h1 class="zh reveal">內容策略與社群經營</h1>
+    <p class="subtitle en reveal">IG / FB / YouTube / Threads / Medium — planning, execution & performance tracking</p>
+    <p class="subtitle zh reveal">IG／FB／YouTube／Threads／Medium 規劃、執行與成效追蹤</p>
+
+    <div class="overview-grid two reveal-stagger">
+      <div class="overview-card">
+        <div class="img-ph en">D.E. 德報國際文教 — IG profile screenshot</div>
+        <div class="img-ph zh">D.E. 德報國際文教 — IG 帳號截圖</div>
+        <b class="en">Cambridge Education</b><b class="zh">劍橋教育集團</b>
+        <div class="sub en">IG/FB growth strategy, marketing internship</div>
+        <div class="sub zh">社群行銷實習生，IG/FB 成長策略</div>
+      </div>
+      <div class="overview-card">
+        <div class="img-ph en">@minicc.oops — Instagram profile screenshot</div>
+        <div class="img-ph zh">@minicc.oops — Instagram 帳號截圖</div>
+        <b class="en">Content creator @Mini.cc_oops</b><b class="zh">內容創作者 @Mini.cc_oops</b>
+        <div class="sub en">IG / Medium / Threads, content creator</div>
+        <div class="sub zh">IG／Medium／Threads 自媒體經營</div>
+      </div>
+    </div>
+
+    <div class="case reveal">
+      <h2>Cambridge Education <span class="zh" style="font-size:16px;">劍橋教育集團</span></h2>
+      <p class="meta en">Marketing intern · 10.2024–08.2025</p>
+      <p class="meta zh">社群行銷實習生 · 2024.10–2025.08</p>
+
+      <div class="stat-row">
+        <div class="stat-pill"><span class="num">+18.3%</span><span class="label en">IG follower growth (90 days)</span><span class="label zh">IG 粉絲成長（90 天）</span></div>
+        <div class="stat-pill"><span class="num">750+</span><span class="label en">Highest post engagement count</span><span class="label zh">單篇最高互動數</span></div>
+        <div class="stat-pill"><span class="num">70K+</span><span class="label en">Highest Reel views</span><span class="label zh">單支 Reels 最高觀看</span></div>
+        <div class="stat-pill"><span class="num">#1–#2</span><span class="label en">Google blog ranking</span><span class="label zh">SEO 文章 Google 首頁排名</span></div>
+      </div>
+
+      <div class="img-row" style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px;">
+        <div><div class="ph" style="height:90px;">Reels — 23.4K / 28.5K</div><p class="cap en">Reels</p><p class="cap zh">短影音</p></div>
+        <div><div class="ph" style="height:90px;">IG post grid</div><p class="cap en">Posts</p><p class="cap zh">貼文</p></div>
+        <div><div class="ph" style="height:90px;">Blog thumbnails</div><p class="cap en">Blog</p><p class="cap zh">部落格</p></div>
+      </div>
+    </div>
+
+    <div class="divider-thin"></div>
+
+    <div class="case reveal">
+      <h2 class="en">Content creator</h2><h2 class="zh">自媒體：獨立創作者</h2>
+      <p class="meta en">Instagram, Medium & Threads — @Mini.cc_oops · since 03.2026</p>
+      <p class="meta zh">Instagram、Medium、Threads — @Mini.cc_oops · 2026.03 起</p>
+
+      <div class="stat-row">
+        <div class="stat-pill"><span class="num">3K+</span><span class="label en">IG peak post views</span><span class="label zh">IG 單篇最高瀏覽</span></div>
+        <div class="stat-pill"><span class="num">1.3K</span><span class="label en">Medium peak article views</span><span class="label zh">Medium 單篇最高瀏覽</span></div>
+        <div class="stat-pill"><span class="num">54K</span><span class="label en">Threads views, 90 days</span><span class="label zh">Threads 90 天瀏覽數</span></div>
+        <div class="stat-pill"><span class="num">0 → 102</span><span class="label en">Threads followers, 90 days</span><span class="label zh">Threads 90 天粉絲成長</span></div>
+      </div>
+
+      <p class="subhead en">Instagram (school & daily life, pop-up events)</p>
+      <p class="subhead zh">Instagram（留學生活、快閃活動）</p>
+      <div class="img-row" style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:20px;">
+        <div class="ph" style="height:90px;">Burberry 快閃活動</div>
+        <div class="ph" style="height:90px;">Vlogmas</div>
+        <div class="ph" style="height:90px;">KCL Welcome Fair</div>
+      </div>
+
+      <p class="subhead en">Medium & Threads writing</p>
+      <p class="subhead zh">Medium 與 Threads 寫作</p>
+      <div class="img-row" style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="ph" style="height:90px;">《雅思 7.0 不是天賦》</div>
+        <div class="ph" style="height:90px;">Threads — 54K views, 102 followers</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= VIDEO & VISUAL ================= -->
+<section class="category" id="video-visual">
+  <div class="wrap">
+    <h1 class="en reveal">Video & visual production</h1>
+    <h1 class="zh reveal">影音與視覺製作</h1>
+    <p class="subtitle en reveal">Scripting, filming, editing & visual identity design</p>
+    <p class="subtitle zh reveal">腳本撰寫、拍攝、剪輯與視覺識別設計</p>
+
+    <div class="overview-grid two reveal-stagger">
+      <div class="overview-card">
+        <div class="img-ph">YouTube — 3 vlogs</div>
+        <b class="en">Personal YouTube channel</b><b class="zh">個人 YouTube 頻道</b>
+        <div class="sub en">Independent content creator</div>
+        <div class="sub zh">獨立創作者</div>
+      </div>
+      <div class="overview-card">
+        <div class="img-ph">「Take a Shot」畢展主視覺</div>
+        <b class="en">NTUA 110th Graduation Exhibition</b><b class="zh">臺藝大 110 級畢業展演</b>
+        <div class="sub en">Art direction & merchandise design</div>
+        <div class="sub zh">視覺統籌與周邊設計</div>
+      </div>
+    </div>
+
+    <div class="case reveal">
+      <h2 class="en">Personal YouTube channel</h2><h2 class="zh">個人 YouTube 頻道</h2>
+      <p class="meta en">Independent creator, since 08.2025 (public since 10.2025)</p>
+      <p class="meta zh">獨立創作者，2025.08 起經營（2025.10 公開）</p>
+
+      <div class="task-box">
+        <p class="en" style="margin:0;">&gt;&gt; Every vlog is planned, filmed and edited solo — from shot list to final color grade, with no crew or budget.</p>
+        <p class="zh" style="margin:0;">&gt;&gt; 每支影片皆獨立企劃、拍攝、剪輯完成 —— 從腳本到調色，沒有團隊也沒有預算。</p>
+      </div>
+
+      <p class="subhead en">Vlogs</p><p class="subhead zh">影片作品</p>
+      <div class="img-row" style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px;">
+        <div>
+          <div class="ph" style="height:110px;">Tainan Vlog · 13:06</div>
+          <p class="cap en">Tainan food trail — danzai noodles, shaved ice and a night market, packed into one day</p>
+          <p class="cap zh">台南美食小旅行 — 擔仔麵、吃冰、逛夜市，一天玩透透</p>
+        </div>
+        <div>
+          <div class="ph" style="height:110px;">Tainan – Chiayi Vlog · 7:53</div>
+          <p class="cap en">A spa treatment in Tainan, then cold noodles, avocado milk and douhua in Chiayi</p>
+          <p class="cap zh">台南做美容，嘉義吃涼麵、喝酪梨牛奶、吃豆花</p>
+        </div>
+        <div>
+          <div class="ph" style="height:110px;">Day trip · 10:4x</div>
+          <p class="cap en">Day trip (Biling Gap, Seven Sisters) — the White Cliffs lighthouse, then a relaxed Thai lunch</p>
+          <p class="cap zh">白崖一日遊 — 看燈塔、吃泰式午餐放鬆</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider-thin"></div>
+
+    <div class="case reveal">
+      <h2 class="en">NTUA 110th Graduation Exhibition</h2><h2 class="zh">臺藝大 110 級畢業展演《Take a Shot》</h2>
+      <p class="meta en">Design Team Lead · 09.2024–06.2025</p>
+      <p class="meta zh">美編組組長 · 2024.09–2025.06</p>
+
+      <div class="task-box">
+        <p class="en" style="margin:0;">&gt;&gt; Led the visual identity for a graduation exhibition: directing layout, typography and consistency across all materials.</p>
+        <p class="zh" style="margin:0;">&gt;&gt; 主導畢業展演的視覺識別，統籌排版、字體與所有素材的一致性。</p>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <p class="subhead en">Art direction & layout</p><p class="subhead zh">視覺統籌與排版</p>
+          <div class="img-row" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+            <div style="grid-row:span 2;"><div class="ph" style="height:150px;">Poster</div><p class="cap en">Poster layout</p><p class="cap zh">海報排版</p></div>
+            <div><div class="ph" style="height:70px;">Banner</div><p class="cap en">Banner layout</p><p class="cap zh">Banner 排版</p></div>
+            <div><div class="ph" style="height:70px;">Brochure</div><p class="cap en">Brochure layout</p><p class="cap zh">手冊排版</p></div>
+          </div>
+          <p class="result en">Directed layout, typography and visual hierarchy across posters, banners and the brochure — working with illustrators to keep every material visually consistent</p>
+          <p class="result zh">統籌海報、banner、手冊的排版、字體與視覺層次，並與插畫師協作維持所有素材的視覺一致性</p>
+        </div>
+        <div>
+          <p class="subhead en">Merchandise design</p><p class="subhead zh">周邊商品設計</p>
+          <div class="img-row" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+            <div style="grid-row:span 2;"><div class="ph" style="height:150px;">IG post</div><p class="cap en">IG post</p><p class="cap zh">IG 貼文</p></div>
+            <div><div class="ph" style="height:70px;">Glasses</div><p class="cap en">Wine glasses</p><p class="cap zh">酒杯</p></div>
+            <div><div class="ph" style="height:70px;">Lighters</div><p class="cap en">Lighters & keychains</p><p class="cap zh">打火機與鑰匙圈</p></div>
+          </div>
+          <p class="result en">Independently designed a set of exhibition merchandise, including wine glasses, lighters and keychains, extending the exhibition's visual identity into physical items</p>
+          <p class="result zh">獨立設計一系列展覽周邊商品，包含酒杯、打火機、鑰匙圈，把展覽視覺識別延伸到實體物件上</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MARKET & CONTENT RESEARCH ================= -->
+<section class="category" id="market-research">
+  <div class="wrap">
+    <h1 class="en reveal">Market & content research</h1>
+    <h1 class="zh reveal">市場與內容研究</h1>
+    <p class="subtitle en reveal">Audience analysis, surveys, interviews & insight research</p>
+    <p class="subtitle zh reveal">受眾分析、問卷、訪談與消費者洞察研究</p>
+
+    <div class="overview-grid two reveal-stagger">
+      <div class="overview-card">
+        <div class="img-ph">RBO New Gen — cover</div>
+        <b>SINE Digital</b>
+        <div class="sub en">Digital Marketing Consultant, KCL project</div>
+        <div class="sub zh">數位行銷顧問，倫敦國王學院課堂專案</div>
+      </div>
+      <div class="overview-card">
+        <div class="img-ph">Dr. Akita Go-To-Market Retail Strategy — cover</div>
+        <b>Dr. Shiba</b>
+        <div class="sub en">Regional Sales & Marketing Consultant, KCL project</div>
+        <div class="sub zh">區域業務行銷顧問，倫敦國王學院課堂專案</div>
+      </div>
+    </div>
+
+    <div class="case reveal">
+      <h2>SINE Digital</h2>
+      <p class="meta en">Digital Marketing Consultant, KCL project · 09.2025–12.2025</p>
+      <p class="meta zh">數位行銷顧問，倫敦國王學院課堂專案 · 2025.09–2025.12</p>
+
+      <div class="task-box">
+        <p class="en" style="margin:0;">&gt;&gt; Researched young audiences' ticket-buying behavior & preferences for Royal Ballet and Opera (RBO), to inform marketing planning</p>
+        <p class="zh" style="margin:0;">&gt;&gt; 協助英國皇家芭蕾歌劇院（RBO）了解年輕受眾購票行為與偏好，規劃市場活動</p>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-pill"><span class="num">103</span><span class="label en">Audience surveys</span><span class="label zh">受眾問卷</span></div>
+        <div class="stat-pill"><span class="num">5</span><span class="label en">In-depth interviews</span><span class="label zh">深度訪談</span></div>
+      </div>
+
+      <div class="img-row" style="display:grid; grid-template-columns:1.3fr 1fr; gap:10px; max-width:500px; margin-bottom:18px;">
+        <div class="ph" style="height:110px;">Report excerpt</div>
+        <div class="ph" style="height:110px;">Fieldwork photo</div>
+      </div>
+
+      <ul class="bullets en">
+        <li>Designed the survey instrument and recruited youth respondents</li>
+        <li>Conducted 5 in-depth interviews to surface qualitative motivations behind survey patterns</li>
+        <li>Analyzed data to identify target audience motivations & decision drivers</li>
+        <li>Delivered a targeting strategy projecting a 30% increase in ticket sales</li>
+      </ul>
+      <ul class="bullets zh">
+        <li>設計問卷並招募青年受訪者</li>
+        <li>進行 5 場深度訪談，挖掘問卷數據背後的質性動機</li>
+        <li>分析數據，找出目標族群購票動機與決策關鍵</li>
+        <li>將研究發現轉化為預期提升 30% 售票率的行銷策略建議</li>
+      </ul>
+
+      <p class="result"><b class="en">Result:</b><b class="zh">成果：</b> <span class="en"><i>Delivered a complete strategy — <span class="hi">graded multiple A/A+</span>, unanimous faculty recognition</i></span><span class="zh"><i>交付完整市場策略 —— <span class="hi">多項 A／A+ 評級</span>，獲得教師一致肯定</i></span></p>
+    </div>
+
+    <div class="divider-thin"></div>
+
+    <div class="case reveal">
+      <h2>Dr. Shiba</h2>
+      <p class="meta en">Regional Sales & Marketing Consultant, KCL project · 01.2026–04.2026</p>
+      <p class="meta zh">區域業務行銷顧問，倫敦國王學院課堂專案 · 2026.01–2026.04</p>
+
+      <div class="task-box">
+        <p class="en" style="margin:0;">&gt;&gt; Developed a UK market-entry strategy for a Singaporean pet health brand.</p>
+        <p class="zh" style="margin:0;">&gt;&gt; 為新加坡寵物保健品牌制定英國市場進入策略。</p>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-pill"><span class="num">10+</span><span class="label en">UK competitors analyzed</span><span class="label zh">英國競品分析</span></div>
+        <div class="stat-pill"><span class="num">10+</span><span class="label en">Secondary studies reviewed</span><span class="label zh">次級資料回顧</span></div>
+        <div class="stat-pill"><span class="num">20+</span><span class="label en">Creators for micro-KOL plan</span><span class="label zh">微型 KOL 合作名單</span></div>
+      </div>
+
+      <div class="img-row" style="display:grid; grid-template-columns:1.3fr 1fr; gap:10px; max-width:500px; margin-bottom:18px;">
+        <div class="ph" style="height:110px;">Report excerpt</div>
+        <div class="ph" style="height:110px;">Presentation photo</div>
+      </div>
+
+      <ul class="bullets en">
+        <li>Researched 10+ UK competitors to identify market whitespace</li>
+        <li>Assessed brand perception & trust barriers via 10+ secondary sources</li>
+        <li>Proposed market positioning and channel design</li>
+        <li>Built a micro-KOL plan targeting 20+ high-trust UK creators</li>
+      </ul>
+      <ul class="bullets zh">
+        <li>研究 10+ 家英國競品，找出市場缺口機會</li>
+        <li>透過 10+ 份次級資料評估品牌認知與信任障礙</li>
+        <li>提出市場定位與通路設計</li>
+        <li>建立鎖定 20+ 位高信任度創作者的微型 KOL 合作計畫</li>
+      </ul>
+
+      <p class="result"><b class="en">Result:</b><b class="zh">成果：</b> <span class="en"><i>Delivered a complete market-entry strategy, <span class="hi">graded A+</span></i></span><span class="zh"><i>交付完整市場進入策略，<span class="hi">獲得 A+ 評級</span></i></span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= EVENT COORDINATION & LEADERSHIP ================= -->
+<section class="category" id="leadership">
+  <div class="wrap">
+    <h1 class="en reveal">Event coordination & leadership</h1>
+    <h1 class="zh reveal">活動統籌與領導經驗</h1>
+    <p class="subtitle en reveal">Press conferences, exhibitions & cross-team coordination</p>
+    <p class="subtitle zh reveal">記者會、展覽現場執行與跨部門協調</p>
+
+    <div class="overview-grid three reveal-stagger">
+      <div class="overview-card">
+        <div class="img-ph">寶島百面 PO-TO PAH-BĪN</div>
+        <b class="en">S.C. Communications Integrated Marketing</b><b class="zh">士奇整合行銷</b>
+        <div class="sub en">Marketing intern</div><div class="sub zh">行銷實習生</div>
+      </div>
+      <div class="overview-card">
+        <div class="img-ph">「Take a Shot」畢展主視覺</div>
+        <b class="en">NTUA 110th Graduation Exhibition</b><b class="zh">臺藝大 110 級畢業展演</b>
+        <div class="sub en">Design Team Lead</div><div class="sub zh">美編組組長</div>
+      </div>
+      <div class="overview-card">
+        <div class="img-ph">臺藝廣電 48 — NTUARTV</div>
+        <b class="en">NTUA 48th Radio & Television Student Union</b><b class="zh">臺藝廣電 48 屆系學會</b>
+        <div class="sub en">PR Team Lead</div><div class="sub zh">公宣組組長</div>
+      </div>
+    </div>
+
+    <!-- S.C. Communications — single case, two subsections -->
+    <div class="case reveal">
+      <h2 class="en">S.C. Communications Integrated Marketing</h2><h2 class="zh">士奇整合行銷</h2>
+      <p class="meta en">Marketing intern · 07.2024–08.2024</p>
+      <p class="meta zh">行銷實習生 · 2024.07–2024.08</p>
+
+      <div class="subsection">
+        <p class="subhead en">2024 Taiwan Design Expo — 寶島百面 pó-tó pah-bīn</p>
+        <p class="subhead zh">2024 台灣文化博覽會 — 寶島百面 pó-tó pah-bīn</p>
+        <div class="img-row" style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:12px;">
+          <div><div class="ph" style="height:90px;">工作人員</div><p class="cap en">Booth selection</p><p class="cap zh">選位會</p></div>
+          <div><div class="ph" style="height:90px;">Press conference</div><p class="cap en">Press conference</p><p class="cap zh">記者會</p></div>
+          <div><div class="ph" style="height:90px;">寶島百面 STAFF</div><p class="cap en">On-site support</p><p class="cap zh">現場支援</p></div>
+          <div><div class="ph" style="height:90px;">Exhibition</div><p class="cap en">Exhibition</p><p class="cap zh">展覽現場</p></div>
+        </div>
+        <ul class="bullets en">
+          <li>Supported the vendor booth selection meeting, helping 550+ exhibitors coordinate their booth placement</li>
+          <li>Assisted with press conference logistics, providing guest reception and basic directional guidance for 8+ media outlets</li>
+          <li>Provided on-the-ground support throughout the expo, from the opening ceremony to day-to-day operations</li>
+        </ul>
+        <ul class="bullets zh">
+          <li>協助展位選定會議進行，支援 550+ 參展商完成展前選位</li>
+          <li>協助處理記者會相關事務，擔任禮賓接待並提供現場動線指引（約 8 家媒體）</li>
+          <li>展會全程提供現場支援，涵蓋開幕式到日常展務執行</li>
+        </ul>
+        <p class="result"><b class="en">Result:</b><b class="zh">成果：</b> <span class="en"><i>Contributed to the Taiwan Design Expo drawing <span class="hi">620,000+ visitors</span>, a new attendance record</i></span><span class="zh"><i>參與的文博會共吸引 <span class="hi">62 萬+</span> 參觀人次，創下新高</i></span></p>
+      </div>
+
+      <div class="divider-thin" style="margin-bottom:22px;"></div>
+
+      <div class="subsection">
+        <p class="subhead en">Public-sector content</p>
+        <p class="subhead zh">政府單位內容產出</p>
+        <div class="img-row" style="display:grid; grid-template-columns:1fr 1fr; gap:10px; max-width:500px; margin-bottom:12px;">
+          <div><div class="ph" style="height:100px;">Post Scheduling</div><p class="link-cap en">Chunghwa Post stamp campaign posts (09.2024)</p><p class="link-cap zh">中華郵政郵票貼文規劃（2024.09）</p></div>
+          <div><div class="ph" style="height:100px;">Film Script</div><p class="link-cap en">2024 Animation Expo promo video</p><p class="link-cap zh">2024 漫博宣傳片</p></div>
+        </div>
+        <ul class="bullets en">
+          <li>Wrote and scheduled 20+ Facebook posts for Chunghwa Post, timed to trending topics</li>
+          <li>Wrote 8+ press releases and travel articles for the Tourism Administration, introducing Taiwan's landmark attractions and signature local foods</li>
+          <li>Produced 3+ short-form video scripts and edited long-form recap videos</li>
+        </ul>
+        <ul class="bullets zh">
+          <li>撰寫並排程 20+ 則中華郵政 Facebook 貼文，結合時下熱門話題</li>
+          <li>為觀光署撰寫 8+ 篇新聞稿與旅遊文章，介紹台灣知名景點與代表美食</li>
+          <li>製作 3+ 支短影音腳本，並剪輯長影片</li>
+        </ul>
+        <p class="result"><b class="en">Result:</b><b class="zh">成果：</b> <span class="en"><i>One stamp campaign post reached <span class="hi">578 views</span>; the Animation Expo promo video reached <span class="hi">10K+ views</span></i></span><span class="zh"><i>一篇郵票貼文觸及 <span class="hi">578 次瀏覽</span>；漫博宣傳片觸及 <span class="hi">1 萬+ 次瀏覽</span></i></span></p>
+      </div>
+    </div>
+
+    <div class="divider-thin"></div>
+
+    <div class="case reveal">
+      <h2 class="en">NTUA 110th Graduation Exhibition</h2><h2 class="zh">臺藝大 110 級畢業展演</h2>
+      <p class="meta en">Design Team Lead · 09.2024–06.2025</p>
+      <p class="meta zh">美編組組長 · 2024.09–2025.06</p>
+
+      <div class="task-box">
+        <p class="en" style="margin:0;">&gt;&gt; Led the design team producing all visual materials for the exhibition.</p>
+        <p class="zh" style="margin:0;">&gt;&gt; 帶領美編團隊，統籌展覽所有視覺素材的製作。</p>
+      </div>
+
+      <div class="img-row" style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:14px;">
+        <div><div class="ph" style="height:100px;">Photo booth area</div><p class="cap en">Photo booth area</p><p class="cap zh">拍照展區</p></div>
+        <div><div class="ph" style="height:100px;">Presenting the work</div><p class="cap en">Presenting the work</p><p class="cap zh">介紹作品</p></div>
+        <div><div class="ph" style="height:100px;">Presenting the work</div><p class="cap en">Presenting the work</p><p class="cap zh">介紹作品</p></div>
+        <div><div class="ph" style="height:100px;">Group photo</div><p class="cap en">Group photo</p><p class="cap zh">大合照</p></div>
+      </div>
+
+      <ul class="bullets en">
+        <li>Led the design team responsible for all exhibition materials</li>
+        <li>Managed vendor coordination for posters, banners and brochures</li>
+        <li>Directed visual identity consistency across the team's output</li>
+      </ul>
+      <ul class="bullets zh">
+        <li>帶領設計團隊，負責所有展覽素材製作</li>
+        <li>與外部廠商溝通，完成海報、橫幅、宣傳手冊</li>
+        <li>主導跨團隊視覺識別的一致性</li>
+      </ul>
+
+      <p class="result"><b class="en">Result:</b><b class="zh">成果：</b> <span class="en"><i>Delivered a consistent visual identity for an exhibition drawing <span class="hi">18,000+ visitors</span></i></span><span class="zh"><i>展覽吸引 <span class="hi">18,000+</span> 人次參觀，視覺識別維持一致</i></span></p>
+    </div>
+
+    <div class="divider-thin"></div>
+
+    <div class="case reveal">
+      <h2 class="en">NTUA 48th Radio & Television Student Union</h2><h2 class="zh">臺藝廣電 48 屆系學會</h2>
+      <p class="meta en">PR Team Lead · 09.2022–06.2023</p>
+      <p class="meta zh">公宣組組長 · 2022.09–2023.06</p>
+
+      <div class="task-box">
+        <p class="en" style="margin:0;">&gt;&gt; Led the PR team organizing the department's annual Mediart Awards ceremony</p>
+        <p class="zh" style="margin:0;">&gt;&gt; 帶領公宣組，統籌系上年度「藝美獎」頒獎典禮</p>
+      </div>
+
+      <div class="img-row" style="display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:14px;">
+        <div><div class="ph" style="height:100px;">Award presenters</div><p class="cap en">Award presenters / 48th Mediart Awards Ceremony</p><p class="cap zh">頒獎人／48 屆藝美獎頒獎典禮</p></div>
+        <div><div class="ph" style="height:100px;">RTV Night</div><p class="cap en">Radio & Television Night</p><p class="cap zh">廣電之夜</p></div>
+        <div><div class="ph" style="height:100px;">RTV Night</div><p class="cap en">Radio & Television Night</p><p class="cap zh">廣電之夜</p></div>
+        <div><div class="ph" style="height:100px;">Orientation</div><p class="cap en">Freshman Welcome</p><p class="cap zh">迎新</p></div>
+      </div>
+
+      <ul class="bullets en">
+        <li>Led a PR team responsible for the ceremony's promotion and guest relations</li>
+        <li>Invited and liaised with actors and professional judges</li>
+        <li>Coordinated celebrity/influencer promotional partnerships</li>
+        <li>Managed vendor relations and the event budget</li>
+      </ul>
+      <ul class="bullets zh">
+        <li>帶領公宣組，負責典禮宣傳與貴賓接待</li>
+        <li>邀約並聯繫演員與專業評審</li>
+        <li>協調藝人／網紅合作宣傳</li>
+        <li>統籌廠商合作與活動預算</li>
+      </ul>
+
+      <p class="result"><b class="en">Result:</b><b class="zh">成果：</b> <span class="en"><i>Delivered a 300+ attendee ceremony, inviting <span class="hi">10+ actors and professional judges</span> and coordinating <span class="hi">40+ celebrity/influencer partnerships</span> — end-to-end, from guest relations to vendors and budget</i></span><span class="zh"><i>完成 300+ 人出席的頒獎典禮，邀請 <span class="hi">10+ 位演員與專業評審</span>，並促成 <span class="hi">40+ 位藝人／網紅合作</span> —— 從貴賓接待到廠商與預算全程統籌</i></span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONNECT ================= -->
+<section class="connect" id="connect">
+  <div class="wrap connect-inner reveal">
+    <h1 class="en">Welcome to connect with me!!!</h1>
+    <h1 class="zh">歡迎與我聯繫！！！</h1>
+    <p class="en">I'm drawn to the world of e-commerce, beauty and FMCG content — how brands are presented, how they influence consumer decisions, and what genuinely makes content engaging from a user's perspective. Open to chatting about roles or collaborations.</p>
+    <p class="zh">歡迎與我聊聊合作或職缺機會。我喜歡電商、美妝與 FMCG 的內容世界，享受觀察品牌如何被呈現、如何影響消費者決策，也習慣從使用者角度思考什麼內容能真正吸引人。歡迎與我聊聊合作或職缺機會。</p>
+
+    <div class="connect-links">
+      <a class="connect-link" href="mailto:ccccabc020@gmail.com"><span class="icon">✉</span> ccccabc020@gmail.com</a>
+      <a class="connect-link" href="tel:+447570907723"><span class="icon">☎</span> +44 07570 907723 / +886 0930945370</a>
+      <a class="connect-link" href="https://linkedin.com/in/catherine-chang-mkt" target="_blank" rel="noopener"><span class="icon">in</span> linkedin.com/in/catherine-chang-mkt</a>
+    </div>
+
+    <div class="connect-sig">
+      <b>張芝翎 Catherine Chang</b>
+      <span class="en">Digital Marketing MSc · Content Creator</span>
+      <span class="zh">數位行銷碩士．內容創作者</span>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span class="en">Catherine · Digital Marketing, MSc @ King's College London · Taipei | London</span>
+  <span class="zh">張芝翎 · 倫敦國王學院數位行銷碩士 · 台北｜倫敦</span>
+</footer>
+
+<script>
+  // custom animated cursor: dot snaps instantly, ring eases behind it
+  const dot = document.getElementById('cursor-dot');
+  const ring = document.getElementById('cursor-ring');
+  let mx=0, my=0, rx=0, ry=0;
+  window.addEventListener('mousemove', (e)=>{
+    mx = e.clientX; my = e.clientY;
+    dot.style.left = mx+'px'; dot.style.top = my+'px';
+  });
+  function ringLoop(){
+    rx += (mx-rx)*0.18; ry += (my-ry)*0.18;
+    ring.style.left = rx+'px'; ring.style.top = ry+'px';
+    requestAnimationFrame(ringLoop);
+  }
+  ringLoop();
+  document.querySelectorAll('a, button, .stat-pill, .overview-card').forEach(el=>{
+    el.addEventListener('mouseenter', ()=> ring.classList.add('hover'));
+    el.addEventListener('mouseleave', ()=> ring.classList.remove('hover'));
+  });
+
+  function toggleLang(){
+    const b = document.body;
+    if(b.classList.contains('lang-en')){ b.classList.remove('lang-en'); b.classList.add('lang-zh'); }
+    else { b.classList.remove('lang-zh'); b.classList.add('lang-en'); }
+  }
+
+  // scroll reveal
+  const revealEls = document.querySelectorAll('.reveal, .reveal-stagger');
+  const revealObs = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('visible'); revealObs.unobserve(e.target);} });
+  }, {threshold:.15});
+  revealEls.forEach(el=>revealObs.observe(el));
+
+  // hero tags stagger-in
+  const tagEls = document.querySelectorAll('.tag');
+  setTimeout(()=>{ tagEls.forEach((t,i)=> setTimeout(()=> t.classList.add('visible'), i*120) ); }, 300);
+
+  // nav active state
+  const sections = document.querySelectorAll('section[id]');
+  const links = document.querySelectorAll('.nav a');
+  const navObs = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        links.forEach(l=>l.classList.remove('active'));
+        document.querySelectorAll('.nav a[href="#'+e.target.id+'"]').forEach(l=>l.classList.add('active'));
+      }
+    });
+  }, {rootMargin:"-40% 0px -50% 0px"});
+  sections.forEach(s=>navObs.observe(s));
+</script>
+
+</body>
+</html>
